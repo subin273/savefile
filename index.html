@@ -2,800 +2,524 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>음표쉼표 덧셈뺄셈 자동생성기</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>음악 기호·용어 학습카드 & 퀴즈</title>
   <style>
-    :root {
-      --bg: #f5f1ea;
-      --panel: #ffffff;
-      --gray: #777777;
-      --text: #111827;
-      --muted: #6b7280;
-      --line: #e5e7eb;
-      --pink: #f9a8d4;
-      --pink-light: #fce7f3;
-      --yellow: #fef3c7;
-      --green: #10b981;
-      --blue: #3b82f6;
-      --orange: #f97316;
-      --purple: #8b5cf6;
+    :root{
+      --bg:#fff7fb;
+      --panel:#ffffff;
+      --ink:#172033;
+      --muted:#6b7280;
+      --line:#e8e1ea;
+      --pink:#ffd6e7;
+      --blue:#35a6de;
+      --blue2:#258bc0;
+      --green:#7fc866;
+      --yellow:#ffd966;
+      --red:#ff6b73;
+      --shadow: 0 16px 40px rgba(38, 45, 65, .12);
+      --radius: 24px;
     }
+    *{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+    html, body{ margin:0; min-height:100%; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; background: radial-gradient(circle at 10% 0%, #ffe6f0, transparent 35%), var(--bg); color:var(--ink); }
+    body{ overflow-x:hidden; }
+    button, input, select, textarea{ font:inherit; }
+    button{ border:0; cursor:pointer; }
+    .app{ width:min(1180px, 100%); margin:0 auto; padding:18px; }
+    .topbar{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:16px 6px 14px; }
+    .brand{ display:flex; align-items:center; gap:12px; min-width:0; }
+    .brandIcon{ width:52px; height:52px; border-radius:18px; background:linear-gradient(135deg, var(--pink), #fff 60%, #daf2ff); display:grid; place-items:center; box-shadow:var(--shadow); font-size:30px; }
+    h1{ margin:0; font-size:clamp(22px, 3vw, 36px); letter-spacing:-.04em; }
+    .subtitle{ color:var(--muted); font-size:14px; margin-top:3px; }
+    .nav{ display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
+    .tab{ padding:11px 14px; border-radius:999px; background:#fff; border:1px solid var(--line); color:#334155; box-shadow:0 4px 14px rgba(0,0,0,.04); }
+    .tab.active{ background:var(--blue); color:white; border-color:transparent; font-weight:800; }
+    .screen{ display:none; }
+    .screen.active{ display:block; animation:fade .18s ease-out; }
+    @keyframes fade{ from{opacity:.4; transform:translateY(4px);} to{opacity:1; transform:none;} }
+    .hero{ background:linear-gradient(135deg, rgba(255,255,255,.92), rgba(255,244,250,.96)); border:1px solid rgba(255,255,255,.8); border-radius:var(--radius); padding:24px; box-shadow:var(--shadow); display:grid; grid-template-columns: 1.1fr .9fr; gap:20px; align-items:center; }
+    .hero h2{ font-size:clamp(28px, 4vw, 54px); line-height:1.04; margin:0 0 14px; letter-spacing:-.055em; }
+    .hero p{ color:#475569; line-height:1.7; margin:0 0 18px; font-size:16px; }
+    .heroActions{ display:flex; gap:10px; flex-wrap:wrap; }
+    .primary, .secondary, .danger, .success{ padding:13px 18px; border-radius:16px; font-weight:800; box-shadow:0 8px 22px rgba(0,0,0,.09); }
+    .primary{ background:var(--blue); color:white; }
+    .secondary{ background:white; border:1px solid var(--line); color:#1f2937; }
+    .success{ background:var(--green); color:white; }
+    .danger{ background:var(--red); color:white; }
+    .miniBtn{ padding:8px 11px; border-radius:12px; background:#f6f8fb; border:1px solid var(--line); color:#334155; font-size:13px; font-weight:750; }
+    .previewDeck{ min-height:290px; position:relative; display:grid; place-items:center; }
+    .miniCard{ position:absolute; width:150px; height:105px; border-radius:16px; background:#fff; box-shadow:0 14px 30px rgba(38,45,65,.13); border:1px solid #eef0f3; display:grid; place-items:center; transform:rotate(var(--r)) translate(var(--x), var(--y)); overflow:hidden; }
+    .miniCard::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:12px; background:var(--c); }
+    .miniCard span{ font-family: Georgia, "Times New Roman", serif; font-weight:800; font-size:52px; }
+    .miniCard svg{ width:85%; height:72%; }
+    .panel{ background:rgba(255,255,255,.95); border:1px solid rgba(232,225,234,.9); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px; }
+    .controls{ display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:14px; }
+    .controlsLeft, .controlsRight{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .select, .search{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:11px 12px; min-height:44px; }
+    .search{ min-width:min(100%, 260px); }
+    .countBadge{ font-size:13px; padding:8px 11px; border-radius:999px; background:#eff8ff; color:#126693; font-weight:800; }
+    .learnLayout{ display:grid; grid-template-columns: minmax(280px, 1fr) 320px; gap:18px; align-items:start; }
+    .flashcard{ min-height:440px; background:#fff; border-radius:26px; border:1px solid #edf0f5; overflow:hidden; box-shadow:0 18px 42px rgba(0,0,0,.11); display:flex; flex-direction:column; cursor:pointer; user-select:none; position:relative; }
+    .cardTopLine{ height:18px; background:linear-gradient(90deg, var(--blue), #a8e4ff); }
+    .cardBody{ flex:1; display:grid; place-items:center; padding:32px 24px; text-align:center; }
+    .symbolWrap{ width:100%; min-height:220px; display:grid; place-items:center; }
+    .symbolText{ font-family: Georgia, "Times New Roman", "Noto Serif", serif; font-weight:800; font-style:italic; font-size:clamp(72px, 14vw, 150px); line-height:1; letter-spacing:-.06em; }
+    .symbolUnicode{ font-family:"Noto Music", "Bravura", "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", serif; font-size:clamp(86px, 15vw, 160px); line-height:1; }
+    .termText{ font-size:clamp(34px, 6vw, 68px); letter-spacing:-.06em; font-weight:900; margin:0; }
+    .meaningText{ font-size:clamp(18px, 2vw, 26px); color:#475569; margin:14px 0 0; line-height:1.5; }
+    .categoryPill{ position:absolute; top:30px; left:18px; padding:8px 11px; border-radius:999px; background:#f0f9ff; color:#0369a1; font-size:13px; font-weight:900; }
+    .flipHint{ position:absolute; bottom:18px; left:0; right:0; text-align:center; color:#94a3b8; font-size:13px; font-weight:750; }
+    .sideList{ max-height:455px; overflow:auto; padding-right:4px; }
+    .listItem{ display:grid; grid-template-columns: 52px 1fr; gap:10px; align-items:center; padding:10px; border-radius:16px; border:1px solid transparent; cursor:pointer; }
+    .listItem:hover, .listItem.active{ background:#f8fbff; border-color:#d8ecff; }
+    .listSym{ width:52px; height:44px; border-radius:12px; background:#fff; border:1px solid #e5e7eb; display:grid; place-items:center; overflow:hidden; }
+    .listSym .symbolText{ font-size:28px; }
+    .listSym .symbolUnicode{ font-size:31px; }
+    .listItem strong{ display:block; font-size:15px; }
+    .listItem small{ display:block; color:#64748b; margin-top:1px; }
+    .cardNav{ display:flex; justify-content:center; gap:10px; margin-top:14px; }
+    .quizHeader{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+    .progressOuter{ height:14px; background:#eef2f7; border-radius:999px; overflow:hidden; width:min(100%, 520px); }
+    .progressInner{ height:100%; width:0%; background:linear-gradient(90deg, var(--blue), var(--green)); border-radius:999px; transition:width .25s; }
+    .quizBox{ display:grid; grid-template-columns: 1fr 1fr; gap:18px; align-items:stretch; }
+    .quizSymbol{ min-height:390px; background:#fff; border-radius:28px; border:1px solid #edf0f5; display:grid; place-items:center; padding:24px; box-shadow: inset 0 -18px 0 rgba(53,166,222,.15), 0 12px 28px rgba(0,0,0,.06); }
+    .choices{ display:grid; gap:14px; align-content:center; }
+    .choice{ min-height:74px; border-radius:20px; border:2px solid #e8eef5; background:#fff; padding:16px; text-align:left; font-size:22px; font-weight:900; color:#1e293b; box-shadow:0 8px 18px rgba(0,0,0,.05); display:flex; align-items:center; gap:12px; }
+    .choice:hover{ border-color:#b8e1ff; transform:translateY(-1px); }
+    .choiceNumber{ width:38px; height:38px; border-radius:12px; background:#f1f7fc; color:#1d76a8; display:grid; place-items:center; font-weight:900; flex:0 0 auto; }
+    .feedback{ min-height:44px; margin-top:14px; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:900; border-radius:16px; }
+    .feedback.good{ color:#166534; background:#dcfce7; }
+    .feedback.bad{ color:#b91c1c; background:#fee2e2; }
+    .resultBox{ text-align:center; padding:44px 18px; }
+    .resultBox h3{ font-size:44px; margin:0 0 10px; letter-spacing:-.05em; }
+    .speedScreen{ position:relative; min-height:calc(100vh - 132px); background:#fff; border-radius:30px; box-shadow:var(--shadow); overflow:hidden; border:1px solid #edf0f5; display:grid; grid-template-rows:auto 1fr auto; }
+    .speedTop{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid #eef2f7; background:#fffafd; }
+    .speedCenter{ position:relative; display:grid; place-items:center; padding:28px; min-height:520px; }
+    .speedSymbolOnly{ width:100%; min-height:320px; display:grid; place-items:center; }
+    .tapZone{ position:absolute; top:0; bottom:0; width:22%; display:grid; place-items:center; color:rgba(15,23,42,.18); font-size:clamp(54px, 9vw, 120px); font-weight:900; user-select:none; }
+    .tapZone.left{ left:0; }
+    .tapZone.right{ right:0; }
+    .tapZone:hover{ background:rgba(53,166,222,.06); color:rgba(53,166,222,.38); }
+    .speedBottom{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 18px; border-top:1px solid #eef2f7; color:#64748b; flex-wrap:wrap; }
+    .answerPanel{ position:absolute; bottom:84px; left:50%; transform:translateX(-50%); background:rgba(15,23,42,.88); color:white; padding:14px 18px; border-radius:18px; text-align:center; min-width:260px; display:none; box-shadow:0 20px 60px rgba(0,0,0,.22); }
+    .answerPanel.show{ display:block; animation:fade .15s ease; }
+    .answerPanel strong{ font-size:26px; display:block; }
+    .gridCards{ display:grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap:12px; }
+    .printCard{ aspect-ratio: 1.42 / 1; background:#fff; border:1px solid #e5e7eb; border-radius:16px; overflow:hidden; display:grid; grid-template-rows: 1fr auto; box-shadow:0 8px 16px rgba(0,0,0,.05); }
+    .printCard .symbolWrap{ min-height:auto; padding:12px; }
+    .printCard .symbolText{ font-size:46px; }
+    .printCard .symbolUnicode{ font-size:52px; }
+    .printLabel{ border-top:8px solid var(--green); padding:9px 10px; font-size:13px; display:flex; justify-content:space-between; gap:8px; }
+    .printLabel b{ white-space:nowrap; }
+    .printLabel span{ color:#64748b; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .staff{ width:min(100%, 430px); height:auto; }
+    .staff line{ stroke:#111827; stroke-width:3; }
+    .staff .thin{ stroke-width:2; }
+    .staff text{ font-family: Georgia, "Times New Roman", serif; fill:#111827; font-weight:700; }
+    .symbolSmall svg{ width:100%; max-height:42px; }
+    .symbolSmall .staff{ max-width:48px; }
+    .hidden{ display:none !important; }
+    .teacherBox{ background:#f8fafc; border:1px dashed #cbd5e1; border-radius:18px; padding:14px; margin-top:14px; }
+    .teacherBox summary{ cursor:pointer; font-weight:900; color:#334155; }
+    .teacherBox p{ color:#64748b; line-height:1.65; margin:10px 0 0; }
 
-    * {
-      box-sizing: border-box;
+    @media (max-width: 860px){
+      .topbar{ align-items:flex-start; flex-direction:column; }
+      .nav{ justify-content:flex-start; }
+      .hero, .learnLayout, .quizBox{ grid-template-columns:1fr; }
+      .previewDeck{ display:none; }
+      .flashcard{ min-height:380px; }
+      .sideList{ max-height:290px; }
+      .quizSymbol{ min-height:300px; }
+      .speedCenter{ min-height:420px; }
+      .tapZone{ width:26%; }
     }
-
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: Pretendard, "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", Arial, sans-serif;
-      word-break: keep-all;
-      -webkit-font-smoothing: antialiased;
-      text-rendering: geometricPrecision;
+    @media (max-width: 520px){
+      .app{ padding:10px; }
+      .topbar{ padding-top:10px; }
+      .tab{ flex:1 1 calc(50% - 6px); text-align:center; padding:10px 8px; }
+      .panel, .hero{ padding:14px; border-radius:20px; }
+      .controls{ align-items:stretch; }
+      .controlsLeft, .controlsRight{ width:100%; }
+      .select, .search{ width:100%; }
+      .choice{ font-size:18px; min-height:64px; }
+      .speedScreen{ border-radius:20px; min-height:calc(100vh - 110px); }
+      .speedTop, .speedBottom{ padding:10px; }
     }
-
-    button,
-    input,
-    select,
-    textarea {
-      font-family: inherit;
-    }
-
-    .app {
-      max-width: 1280px;
-      margin: 0 auto;
-      display: flex;
-      gap: 20px;
-      padding: 20px;
-    }
-
-    .sidebar {
-      position: sticky;
-      top: 20px;
-      width: 310px;
-      height: calc(100vh - 40px);
-      overflow-y: auto;
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid rgba(0,0,0,0.06);
-      border-radius: 28px;
-      padding: 20px;
-      box-shadow: 0 16px 36px rgba(0,0,0,0.12);
-      flex-shrink: 0;
-    }
-
-    .small-title {
-      color: var(--green);
-      font-size: 12px;
-      font-weight: 800;
-      margin: 0 0 4px;
-    }
-
-    h1, h2, h3, p {
-      margin-top: 0;
-    }
-
-    .sidebar h2 {
-      margin: 0 0 18px;
-      font-size: 28px;
-      font-weight: 900;
-      letter-spacing: -0.04em;
-    }
-
-    .section {
-      background: #f9fafb;
-      border: 1px solid #f1f5f9;
-      border-radius: 18px;
-      padding: 13px;
-      margin-bottom: 14px;
-    }
-
-    .section h3 {
-      margin: 0 0 9px;
-      font-size: 14px;
-      font-weight: 900;
-    }
-
-    label {
-      display: block;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    .option {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 0;
-      cursor: pointer;
-    }
-
-    .check-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: white;
-      border-radius: 12px;
-      padding: 7px 8px;
-      margin-bottom: 6px;
-    }
-
-    .check-row span:last-child {
-      font-size: 12px;
-      color: #9ca3af;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    input[type="text"],
-    input[type="number"],
-    select {
-      width: 100%;
-      border: 1px solid #d1d5db;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 14px;
-      background: white;
-      color: var(--text);
-      outline: none;
-    }
-
-    input[type="text"]:focus,
-    input[type="number"]:focus,
-    select:focus {
-      border-color: var(--green);
-      box-shadow: 0 0 0 3px rgba(16,185,129,0.15);
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
-    .field-title {
-      display: block;
-      font-size: 14px;
-      font-weight: 800;
-      margin-bottom: 5px;
-    }
-
-    .button-stack {
-      display: grid;
-      gap: 9px;
-      margin-top: 12px;
-    }
-
-    button {
-      border: 0;
-      border-radius: 13px;
-      padding: 13px 14px;
-      color: white;
-      font-size: 14px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
-    }
-
-    button:hover {
-      filter: brightness(0.96);
-    }
-
-    .btn-blue { background: var(--blue); }
-    .btn-green { background: var(--green); }
-    .btn-orange { background: var(--orange); }
-    .btn-purple { background: var(--purple); }
-
-    .main {
-      flex: 1;
-      min-width: 0;
-      background: var(--gray);
-      border-radius: 28px;
-      padding: 28px;
-      overflow: auto;
-    }
-
-    .status {
-      background: rgba(255,255,255,0.94);
-      border-radius: 18px;
-      padding: 12px 18px;
-      margin-bottom: 16px;
-      font-size: 14px;
-      color: #374151;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.12);
-    }
-
-    .sheet {
-      width: 794px;
-      min-height: 1120px;
-      margin: 0 auto;
-      background: white;
-      padding: 42px 48px;
-      box-shadow: 0 18px 44px rgba(0,0,0,0.24);
-    }
-
-    .sheet-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 24px;
-      margin-bottom: 24px;
-    }
-
-    .symbol-badge {
-      width: 42px;
-      height: 42px;
-      border-radius: 999px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #d1fae5;
-      color: #047857;
-      font-weight: 900;
-      font-size: 20px;
-      margin-bottom: 8px;
-    }
-
-    .sheet-title {
-      margin: 0;
-      font-size: 31px;
-      font-weight: 900;
-      letter-spacing: -0.05em;
-      line-height: 1.18;
-    }
-
-    .sheet-subtitle {
-      margin: 8px 0 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .name-box {
-      width: 210px;
-      display: grid;
-      gap: 8px;
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .name-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .blank {
-      flex: 1;
-      height: 32px;
-      border-radius: 9px;
-      background: var(--yellow);
-    }
-
-    .problems {
-      display: grid;
-      gap: 12px;
-    }
-
-    .problems.cols-2 {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .problems.cols-1 {
-      grid-template-columns: 1fr;
-    }
-
-    .problem {
-      position: relative;
-      min-height: 84px;
-      border: 2px dashed #fbcfe8;
-      border-radius: 18px;
-      background: white;
-      padding: 10px 12px;
-    }
-
-    .problem.compact {
-      min-height: 72px;
-      padding: 7px 10px;
-    }
-
-    .number {
-      position: absolute;
-      left: -9px;
-      top: -9px;
-      width: 28px;
-      height: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 999px;
-      background: var(--pink-light);
-      color: #be185d;
-      font-size: 12px;
-      font-weight: 900;
-    }
-
-    .equation {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 62px;
-    }
-
-    .op {
-      font-size: 26px;
-      font-weight: 900;
-      color: #374151;
-      line-height: 1;
-    }
-
-    .answer-blank {
-      min-width: 78px;
-      height: 48px;
-      border-radius: 999px;
-      background: var(--yellow);
-      box-shadow: inset 0 2px 8px rgba(0,0,0,0.06);
-    }
-
-    .answer {
-      min-width: 78px;
-      min-height: 46px;
-      border-radius: 13px;
-      background: var(--yellow);
-      color: #b45309;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px;
-      font-size: 16px;
-      font-weight: 900;
-      text-align: center;
-    }
-
-    .hint {
-      margin-top: 0;
-      text-align: center;
-      color: #9ca3af;
-      font-size: 10px;
-    }
-
-    .footer {
-      margin-top: 28px;
-      padding-top: 12px;
-      border-top: 1px solid #fef3c7;
-      color: #9ca3af;
-      font-size: 11px;
-      text-align: center;
-    }
-
-    svg.music {
-      flex-shrink: 0;
-      display: block;
-    }
-
-    .music path,
-    .music line,
-    .music ellipse,
-    .music circle,
-    .music rect {
-      vector-effect: non-scaling-stroke;
-    }
-
-    @media (max-width: 980px) {
-      .app {
-        flex-direction: column;
-      }
-
-      .sidebar {
-        position: static;
-        width: 100%;
-        height: auto;
-      }
-
-      .sheet {
-        transform: scale(0.82);
-        transform-origin: top left;
-      }
-
-      .main {
-        min-height: 960px;
-      }
-    }
-
-    @page {
-      size: A4 portrait;
-      margin: 0;
-    }
-
-    @media print {
-      html,
-      body {
-        width: 210mm;
-        min-height: 297mm;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: white !important;
-      }
-
-      body * {
-        visibility: hidden;
-        font-family: Pretendard, "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", Arial, sans-serif !important;
-      }
-
-      .print-area,
-      .print-area * {
-        visibility: visible;
-      }
-
-      .no-print {
-        display: none !important;
-      }
-
-      .app {
-        display: block;
-        margin: 0;
-        padding: 0;
-        width: 210mm;
-        max-width: none;
-      }
-
-      .main {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 210mm;
-        min-height: 297mm;
-        margin: 0;
-        padding: 0;
-        background: white !important;
-        border-radius: 0;
-        overflow: visible;
-      }
-
-      .sheet {
-        width: 210mm;
-        min-height: 297mm;
-        margin: 0;
-        padding: 11mm 12mm;
-        box-shadow: none !important;
-        transform: none !important;
-        page-break-after: always;
-      }
-
-      button {
-        display: none;
-      }
+    @media print{
+      body{ background:white; }
+      .topbar, .screen:not(#printScreen), .controls, .teacherBox{ display:none !important; }
+      #printScreen{ display:block !important; }
+      .app{ width:100%; padding:0; }
+      .panel{ box-shadow:none; border:0; padding:0; }
+      .gridCards{ grid-template-columns: repeat(3, 1fr); gap:8mm; }
+      .printCard{ break-inside:avoid; box-shadow:none; border-radius:4mm; }
+      @page{ size:A4; margin:10mm; }
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <aside class="sidebar no-print">
-      <p class="small-title">교사용 자동 문제지 생성기</p>
-      <h2>설정</h2>
-
-      <div class="field">
-        <span class="field-title">문제지 제목</span>
-        <input id="titleInput" type="text" value="음표쉼표 덧셈뺄셈" />
+    <header class="topbar">
+      <div class="brand">
+        <div class="brandIcon">♪</div>
+        <div>
+          <h1>음악 기호·용어 학습카드</h1>
+          <div class="subtitle">학습카드 · 3지선다 퀴즈 · 스피드 퀴즈 · 인쇄용 카드</div>
+        </div>
       </div>
+      <nav class="nav" aria-label="주요 기능">
+        <button class="tab active" data-screen="homeScreen">처음</button>
+        <button class="tab" data-screen="learnScreen">학습카드</button>
+        <button class="tab" data-screen="quizScreen">10문항 퀴즈</button>
+        <button class="tab" data-screen="speedScreenWrap">스피드 퀴즈</button>
+        <button class="tab" data-screen="printScreen">인쇄용</button>
+      </nav>
+    </header>
 
-      <section class="section">
-        <h3>문제 유형</h3>
-        <label class="option"><input type="radio" name="typeMode" value="note" /> 음표</label>
-        <label class="option"><input type="radio" name="typeMode" value="rest" /> 쉼표</label>
-        <label class="option"><input type="radio" name="typeMode" value="mixed" checked /> 혼합</label>
-      </section>
-
-      <section class="section">
-        <h3>계산 방식</h3>
-        <label class="option"><input type="radio" name="opMode" value="add" /> 덧셈</label>
-        <label class="option"><input type="radio" name="opMode" value="sub" /> 뺄셈</label>
-        <label class="option"><input type="radio" name="opMode" value="mixed" checked /> 덧셈 + 뺄셈</label>
-      </section>
-
-      <section class="section">
-        <h3>사용할 음가</h3>
-        <label class="check-row"><span><input type="checkbox" class="note-check" value="whole" checked /> 온음표 / 온쉼표</span><span>4박</span></label>
-        <label class="check-row"><span><input type="checkbox" class="note-check" value="half" checked /> 2분음표 / 2분쉼표</span><span>2박</span></label>
-        <label class="check-row"><span><input type="checkbox" class="note-check" value="quarter" checked /> 4분음표 / 4분쉼표</span><span>1박</span></label>
-        <label class="check-row"><span><input type="checkbox" class="note-check" value="eighth" checked /> 8분음표 / 8분쉼표</span><span>1/2박</span></label>
-        <label class="check-row"><span><input type="checkbox" class="note-check" value="sixteenth" checked /> 16분음표 / 16분쉼표</span><span>1/4박</span></label>
-      </section>
-
-      <section class="section">
-        <h3>문항·난이도</h3>
-        <div class="field">
-          <span class="field-title">문항 수</span>
-          <input id="countInput" type="number" min="4" max="30" value="16" />
+    <main>
+      <section id="homeScreen" class="screen active">
+        <div class="hero">
+          <div>
+            <h2>기호를 보고,<br/>이름과 뜻을 맞히는<br/>음악 카드 프로그램</h2>
+            <p>초등학생이 컴퓨터·태블릿·스마트폰에서 음악 기호와 용어를 익힐 수 있도록 만든 단일 HTML 프로그램입니다. 카드는 넘기며 학습하고, 퀴즈는 10문항씩 3지선다로 진행됩니다. 스피드 퀴즈는 교실 앞 화면에 기호만 크게 띄워 말로 답하게 할 수 있습니다.</p>
+            <div class="heroActions">
+              <button class="primary" onclick="showScreen('learnScreen')">학습카드 시작</button>
+              <button class="success" onclick="showScreen('quizScreen'); startQuiz();">10문항 퀴즈 시작</button>
+              <button class="secondary" onclick="showScreen('speedScreenWrap')">스피드 퀴즈</button>
+            </div>
+          </div>
+          <div class="previewDeck" aria-hidden="true">
+            <div class="miniCard" style="--r:-13deg;--x:-85px;--y:-70px;--c:#35a6de"><span>pp</span></div>
+            <div class="miniCard" style="--r:9deg;--x:70px;--y:-65px;--c:#7fc866"><span>♯</span></div>
+            <div class="miniCard" style="--r:-3deg;--x:-10px;--y:35px;--c:#ff6b73"><span>D.C.</span></div>
+            <div class="miniCard" style="--r:14deg;--x:88px;--y:70px;--c:#35a6de"><span>𝄋</span></div>
+            <div class="miniCard" style="--r:-18deg;--x:-105px;--y:72px;--c:#7fc866"><span>f</span></div>
+          </div>
         </div>
-        <div class="field">
-          <span class="field-title">정답 최대 박</span>
-          <select id="maxAnswerSelect">
-            <option value="1">1박 이하</option>
-            <option value="2">2박 이하</option>
-            <option value="3">3박 이하</option>
-            <option value="4" selected>4박 이하</option>
-            <option value="6">6박 이하</option>
-            <option value="8">8박 이하</option>
-          </select>
-        </div>
-        <label class="option"><input id="allowZeroInput" type="checkbox" /> 뺄셈 정답 0박 허용</label>
+
+        <details class="teacherBox">
+          <summary>수업 운영 아이디어</summary>
+          <p>① 학습카드 모드에서 교사가 기호를 보여주고 학생이 이름을 말하게 합니다. ② 10문항 퀴즈는 개인·짝 활동으로 사용합니다. ③ 스피드 퀴즈는 전자칠판·빔프로젝터에 띄우고 모둠별 릴레이 답하기로 운영하면 좋습니다. 화면 오른쪽 끝을 누르면 다음 문제, 왼쪽 끝을 누르면 이전 문제로 이동합니다.</p>
+        </details>
       </section>
 
-      <section class="section">
-        <h3>출력 옵션</h3>
-        <label class="option"><input id="showAnswerInput" type="checkbox" /> 정답 보이기</label>
-        <label class="option"><input id="includeNameInput" type="checkbox" checked /> 이름·날짜 칸 표시</label>
-        <div class="field">
-          <span class="field-title">배치</span>
-          <select id="columnsSelect">
-            <option value="2" selected>2열</option>
-            <option value="1">1열</option>
-          </select>
+      <section id="learnScreen" class="screen">
+        <div class="panel">
+          <div class="controls">
+            <div class="controlsLeft">
+              <select id="categoryFilter" class="select" aria-label="분류 선택"></select>
+              <input id="searchInput" class="search" placeholder="기호·용어 검색" />
+              <span id="cardCount" class="countBadge"></span>
+            </div>
+            <div class="controlsRight">
+              <button class="miniBtn" onclick="shuffleLearning()">섞기</button>
+              <button class="miniBtn" onclick="resetLearning()">처음으로</button>
+            </div>
+          </div>
+          <div class="learnLayout">
+            <div>
+              <article id="flashcard" class="flashcard" onclick="flipCard()" aria-live="polite">
+                <div class="cardTopLine"></div>
+                <div id="categoryPill" class="categoryPill"></div>
+                <div id="cardBody" class="cardBody"></div>
+                <div class="flipHint">카드를 누르면 앞면/뒷면이 바뀝니다</div>
+              </article>
+              <div class="cardNav">
+                <button class="secondary" onclick="event.stopPropagation(); prevCard();">← 이전</button>
+                <button class="primary" onclick="event.stopPropagation(); nextCard();">다음 →</button>
+              </div>
+            </div>
+            <aside>
+              <div id="cardList" class="sideList"></div>
+            </aside>
+          </div>
         </div>
       </section>
 
-      <div class="button-stack">
-        <button class="btn-blue" id="generateButton">문제 새로 생성</button>
-        <button class="btn-green" id="printProblemButton">문제지 인쇄</button>
-        <button class="btn-orange" id="printAnswerButton">정답지 인쇄</button>
-        <button class="btn-purple" id="toggleAnswerButton">문제지 / 정답지 전환</button>
-      </div>
-    </aside>
+      <section id="quizScreen" class="screen">
+        <div class="panel">
+          <div class="quizHeader">
+            <div>
+              <strong id="quizTitle">10문항 퀴즈</strong>
+              <span id="quizMeta" class="countBadge"></span>
+            </div>
+            <div class="progressOuter" aria-label="진행률"><div id="progressInner" class="progressInner"></div></div>
+            <button class="miniBtn" onclick="startQuiz()">새 문제 세트</button>
+          </div>
+          <div id="quizContent"></div>
+        </div>
+      </section>
 
-    <main class="main print-area">
-      <div class="status no-print" id="statusBox"></div>
-      <section class="sheet" id="sheet"></section>
+      <section id="speedScreenWrap" class="screen">
+        <div class="speedScreen" id="speedFull">
+          <div class="speedTop">
+            <div><b>스피드 퀴즈</b> <span id="speedMeta" class="countBadge"></span></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+              <button class="miniBtn" onclick="shuffleSpeed()">섞기</button>
+              <button class="miniBtn" onclick="toggleSpeedAnswer()">정답 보기</button>
+              <button class="miniBtn" onclick="goFullscreen()">전체화면</button>
+            </div>
+          </div>
+          <div class="speedCenter">
+            <button class="tapZone left" onclick="prevSpeed()" aria-label="이전 문제">‹</button>
+            <div id="speedSymbol" class="speedSymbolOnly"></div>
+            <button class="tapZone right" onclick="nextSpeed()" aria-label="다음 문제">›</button>
+            <div id="answerPanel" class="answerPanel"></div>
+          </div>
+          <div class="speedBottom">
+            <span>왼쪽 끝: 이전 문제 · 오른쪽 끝: 다음 문제 · 키보드 ← → 가능</span>
+            <span id="speedCategory"></span>
+          </div>
+        </div>
+      </section>
+
+      <section id="printScreen" class="screen">
+        <div class="panel">
+          <div class="controls">
+            <div>
+              <h2 style="margin:0; letter-spacing:-.04em;">인쇄용 카드</h2>
+              <div class="subtitle">A4 인쇄 시 3열 카드로 출력됩니다.</div>
+            </div>
+            <button class="primary" onclick="window.print()">인쇄하기</button>
+          </div>
+          <div id="printGrid" class="gridCards"></div>
+        </div>
+      </section>
     </main>
   </div>
 
   <script>
-    const NOTE_TYPES = [
-      { id: "whole", label: "온음표", restLabel: "온쉼표", value: 4, short: "4박" },
-      { id: "half", label: "2분음표", restLabel: "2분쉼표", value: 2, short: "2박" },
-      { id: "quarter", label: "4분음표", restLabel: "4분쉼표", value: 1, short: "1박" },
-      { id: "eighth", label: "8분음표", restLabel: "8분쉼표", value: 0.5, short: "1/2박" },
-      { id: "sixteenth", label: "16분음표", restLabel: "16분쉼표", value: 0.25, short: "1/4박" }
+    const svg = {
+      crescendo:`<svg class="staff" viewBox="0 0 420 220" role="img" aria-label="크레셴도"><line x1="42" y1="82" x2="375" y2="34"/><line x1="42" y1="138" x2="375" y2="186"/></svg>`,
+      decrescendo:`<svg class="staff" viewBox="0 0 420 220" role="img" aria-label="데크레셴도"><line x1="42" y1="34" x2="375" y2="82"/><line x1="42" y1="186" x2="375" y2="138"/></svg>`,
+      tie:`<svg class="staff" viewBox="0 0 420 220" role="img" aria-label="붙임줄"><line x1="50" y1="58" x2="370" y2="58"/><line x1="50" y1="88" x2="370" y2="88"/><line x1="50" y1="118" x2="370" y2="118"/><line x1="50" y1="148" x2="370" y2="148"/><line x1="50" y1="178" x2="370" y2="178"/><path d="M138 88 C166 150, 254 150, 282 88" fill="none" stroke="#111827" stroke-width="7" stroke-linecap="round"/><ellipse cx="135" cy="118" rx="18" ry="13" transform="rotate(-20 135 118)" fill="#111827"/><line x1="153" y1="112" x2="153" y2="48" stroke="#111827" stroke-width="7"/><ellipse cx="286" cy="118" rx="18" ry="13" transform="rotate(-20 286 118)" fill="#111827"/><line x1="304" y1="112" x2="304" y2="48" stroke="#111827" stroke-width="7"/></svg>`,
+      slur:`<svg class="staff" viewBox="0 0 420 220" role="img" aria-label="이음줄"><line x1="50" y1="58" x2="370" y2="58"/><line x1="50" y1="88" x2="370" y2="88"/><line x1="50" y1="118" x2="370" y2="118"/><line x1="50" y1="148" x2="370" y2="148"/><line x1="50" y1="178" x2="370" y2="178"/><path d="M98 72 C155 12, 272 12, 322 72" fill="none" stroke="#111827" stroke-width="7" stroke-linecap="round"/><ellipse cx="105" cy="138" rx="18" ry="13" transform="rotate(-20 105 138)" fill="#111827"/><line x1="123" y1="132" x2="123" y2="68" stroke="#111827" stroke-width="7"/><ellipse cx="210" cy="118" rx="18" ry="13" transform="rotate(-20 210 118)" fill="#111827"/><line x1="228" y1="112" x2="228" y2="48" stroke="#111827" stroke-width="7"/><ellipse cx="318" cy="138" rx="18" ry="13" transform="rotate(-20 318 138)" fill="#111827"/><line x1="336" y1="132" x2="336" y2="68" stroke="#111827" stroke-width="7"/></svg>`,
+      staccato:`<svg class="staff" viewBox="0 0 420 220" role="img" aria-label="스타카토"><line x1="80" y1="58" x2="340" y2="58"/><line x1="80" y1="88" x2="340" y2="88"/><line x1="80" y1="118" x2="340" y2="118"/><line x1="80" y1="148" x2="340" y2="148"/><line x1="80" y1="178" x2="340" y2="178"/><ellipse cx="210" cy="118" rx="23" ry="16" transform="rotate(-20 210 118)" fill="#111827"/><line x1="232" y1="111" x2="232" y2="39" stroke="#111827" stroke-width="8"/><circle cx="210" cy="78" r="7" fill="#111827"/></svg>`,
+      repeat:`<svg class="staff" viewBox="0 0 420 220" role="img" aria-label="도돌이표"><line x1="80" y1="58" x2="340" y2="58"/><line x1="80" y1="88" x2="340" y2="88"/><line x1="80" y1="118" x2="340" y2="118"/><line x1="80" y1="148" x2="340" y2="148"/><line x1="80" y1="178" x2="340" y2="178"/><line x1="132" y1="58" x2="132" y2="178" stroke="#111827" stroke-width="6"/><line x1="148" y1="58" x2="148" y2="178" stroke="#111827" stroke-width="12"/><circle cx="178" cy="93" r="9" fill="#111827"/><circle cx="178" cy="143" r="9" fill="#111827"/><line x1="288" y1="58" x2="288" y2="178" stroke="#111827" stroke-width="12"/><line x1="304" y1="58" x2="304" y2="178" stroke="#111827" stroke-width="6"/><circle cx="258" cy="93" r="9" fill="#111827"/><circle cx="258" cy="143" r="9" fill="#111827"/></svg>`,
+      firstEnding:`<svg class="staff" viewBox="0 0 420 220" role="img" aria-label="1번 괄호"><line x1="80" y1="58" x2="340" y2="58"/><line x1="80" y1="88" x2="340" y2="88"/><line x1="80" y1="118" x2="340" y2="118"/><line x1="80" y1="148" x2="340" y2="148"/><line x1="80" y1="178" x2="340" y2="178"/><path d="M108 34 H300 M108 34 V72" fill="none" stroke="#111827" stroke-width="6"/><text x="124" y="60" font-size="42">1.</text></svg>`,
+      secondEnding:`<svg class="staff" viewBox="0 0 420 220" role="img" aria-label="2번 괄호"><line x1="80" y1="58" x2="340" y2="58"/><line x1="80" y1="88" x2="340" y2="88"/><line x1="80" y1="118" x2="340" y2="118"/><line x1="80" y1="148" x2="340" y2="148"/><line x1="80" y1="178" x2="340" y2="178"/><path d="M108 34 H300 M108 34 V72" fill="none" stroke="#111827" stroke-width="6"/><text x="124" y="60" font-size="42">2.</text></svg>`,
+      fermata:`<svg class="staff" viewBox="0 0 420 220" role="img" aria-label="늘임표"><path d="M118 128 C124 70, 296 70, 302 128" fill="none" stroke="#111827" stroke-width="12" stroke-linecap="round"/><circle cx="210" cy="128" r="16" fill="#111827"/></svg>`,
+      breath:`<svg class="staff" viewBox="0 0 420 220" role="img" aria-label="숨표"><text x="165" y="132" font-size="116" font-style="italic">,</text></svg>`,
+      staffNote:`<svg class="staff" viewBox="0 0 420 220" role="img" aria-label="음표"><line x1="80" y1="58" x2="340" y2="58"/><line x1="80" y1="88" x2="340" y2="88"/><line x1="80" y1="118" x2="340" y2="118"/><line x1="80" y1="148" x2="340" y2="148"/><line x1="80" y1="178" x2="340" y2="178"/><ellipse cx="210" cy="148" rx="24" ry="16" transform="rotate(-20 210 148)" fill="#111827"/><line x1="234" y1="140" x2="234" y2="50" stroke="#111827" stroke-width="8"/></svg>`
+    };
+
+    const cards = [
+      {id:'pp', category:'셈여림', term:'피아니시모', display:'pp', kind:'text', meaning:'매우 여리게 연주합니다.'},
+      {id:'p', category:'셈여림', term:'피아노', display:'p', kind:'text', meaning:'여리게 연주합니다.'},
+      {id:'mp', category:'셈여림', term:'메조피아노', display:'mp', kind:'text', meaning:'조금 여리게 연주합니다.'},
+      {id:'mf', category:'셈여림', term:'메조포르테', display:'mf', kind:'text', meaning:'조금 세게 연주합니다.'},
+      {id:'f', category:'셈여림', term:'포르테', display:'f', kind:'text', meaning:'세게 연주합니다.'},
+      {id:'ff', category:'셈여림', term:'포르티시모', display:'ff', kind:'text', meaning:'매우 세게 연주합니다.'},
+      {id:'crescendo', category:'셈여림', term:'크레셴도', display:'crescendo', kind:'svg', meaning:'점점 세게 연주합니다.'},
+      {id:'decrescendo', category:'셈여림', term:'데크레셴도', display:'decrescendo', kind:'svg', meaning:'점점 여리게 연주합니다.'},
+      {id:'sharp', category:'높낮이', term:'올림표', display:'♯', kind:'unicode', meaning:'그 음을 반음 올립니다.'},
+      {id:'flat', category:'높낮이', term:'내림표', display:'♭', kind:'unicode', meaning:'그 음을 반음 내립니다.'},
+      {id:'natural', category:'높낮이', term:'제자리표', display:'♮', kind:'unicode', meaning:'올리거나 내린 음을 원래 높이로 되돌립니다.'},
+      {id:'doubleSharp', category:'높낮이', term:'겹올림표', display:'𝄪', kind:'unicode', meaning:'그 음을 반음 두 번, 즉 온음 올립니다.'},
+      {id:'doubleFlat', category:'높낮이', term:'겹내림표', display:'𝄫', kind:'unicode', meaning:'그 음을 반음 두 번, 즉 온음 내립니다.'},
+      {id:'treble', category:'자리표', term:'높은음자리표', display:'𝄞', kind:'unicode', meaning:'높은 소리의 위치를 알려주는 자리표입니다.'},
+      {id:'bass', category:'자리표', term:'낮은음자리표', display:'𝄢', kind:'unicode', meaning:'낮은 소리의 위치를 알려주는 자리표입니다.'},
+      {id:'tie', category:'연주법', term:'붙임줄', display:'tie', kind:'svg', meaning:'높이가 같은 두 음을 끊지 않고 이어서 냅니다.'},
+      {id:'slur', category:'연주법', term:'이음줄', display:'slur', kind:'svg', meaning:'여러 음을 부드럽게 이어서 연주합니다.'},
+      {id:'staccato', category:'연주법', term:'스타카토', display:'staccato', kind:'svg', meaning:'음을 짧게 끊어서 연주합니다.'},
+      {id:'fermata', category:'연주법', term:'늘임표', display:'fermata', kind:'svg', meaning:'음을 조금 더 길게 늘여 연주합니다.'},
+      {id:'rit', category:'빠르기', term:'리타르단도', display:'rit.', kind:'text', meaning:'점점 느리게 연주합니다.'},
+      {id:'aTempo', category:'빠르기', term:'아 템포', display:'a tempo', kind:'text', meaning:'본래의 빠르기로 돌아갑니다.'},
+      {id:'daCapo', category:'반복', term:'다 카포', display:'D.C.', kind:'text', meaning:'처음으로 돌아가서 연주합니다.'},
+      {id:'dalSegno', category:'반복', term:'달 세뇨', display:'D.S.', kind:'text', meaning:'세뇨 표시가 있는 곳으로 돌아갑니다.'},
+      {id:'segno', category:'반복', term:'세뇨', display:'𝄋', kind:'unicode', meaning:'D.S.에서 돌아가는 위치를 나타냅니다.'},
+      {id:'coda', category:'반복', term:'코다', display:'𝄌', kind:'unicode', meaning:'곡의 끝부분으로 건너뛰는 표시입니다.'},
+      {id:'fine', category:'반복', term:'피네', display:'Fine', kind:'text', meaning:'곡을 끝내라는 표시입니다.'},
+      {id:'repeat', category:'반복', term:'도돌이표', display:'repeat', kind:'svg', meaning:'정해진 구간을 다시 반복합니다.'},
+      {id:'firstEnding', category:'반복', term:'1번 괄호', display:'firstEnding', kind:'svg', meaning:'첫 번째 반복 때 연주하는 부분입니다.'},
+      {id:'secondEnding', category:'반복', term:'2번 괄호', display:'secondEnding', kind:'svg', meaning:'두 번째 반복 때 연주하는 부분입니다.'},
+      {id:'breath', category:'연주법', term:'숨표', display:'breath', kind:'svg', meaning:'노래나 연주 중 잠깐 숨을 쉽니다.'},
+      {id:'note', category:'기본기호', term:'음표', display:'staffNote', kind:'svg', meaning:'소리의 길이와 높이를 나타냅니다.'},
+      {id:'quarterRest', category:'기본기호', term:'4분쉼표', display:'𝄽', kind:'unicode', meaning:'한 박을 쉽니다. 박자에 따라 길이는 달라질 수 있습니다.'},
+      {id:'eighthRest', category:'기본기호', term:'8분쉼표', display:'𝄾', kind:'unicode', meaning:'반 박을 쉽니다. 박자에 따라 길이는 달라질 수 있습니다.'},
+      {id:'barline', category:'기본기호', term:'마디선', display:'|', kind:'unicode', meaning:'마디와 마디를 나누는 선입니다.'},
+      {id:'doubleBar', category:'기본기호', term:'겹세로줄', display:'𝄂', kind:'unicode', meaning:'악곡의 끝이나 큰 구분을 나타냅니다.'}
     ];
 
-    const TYPE_LABELS = {
-      note: "음표",
-      rest: "쉼표",
-      mixed: "혼합"
-    };
+    let filtered = [...cards];
+    let cardIndex = 0;
+    let flipped = false;
+    let quizSet = [];
+    let quizIndex = 0;
+    let score = 0;
+    let locked = false;
+    let speedList = [...cards];
+    let speedIndex = 0;
+    let answerVisible = false;
 
-    const OP_LABELS = {
-      add: "덧셈",
-      sub: "뺄셈",
-      mixed: "덧셈 + 뺄셈"
-    };
-
-    let problems = [];
-
-    function pick(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
+    function symbolHTML(card, small=false){
+      const cls = small ? ' symbolSmall' : '';
+      if(card.kind === 'svg') return `<div class="symbolWrap${cls}">${svg[card.display] || ''}</div>`;
+      if(card.kind === 'text') return `<div class="symbolWrap${cls}"><span class="symbolText">${card.display}</span></div>`;
+      return `<div class="symbolWrap${cls}"><span class="symbolUnicode">${card.display}</span></div>`;
     }
-
-    function escapeHtml(value) {
-      return String(value)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
+    function shuffle(arr){
+      const copy=[...arr];
+      for(let i=copy.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [copy[i],copy[j]]=[copy[j],copy[i]]; }
+      return copy;
     }
-
-    function valueLabel(value) {
-      if (value === 4) return "4박";
-      if (value === 3) return "3박";
-      if (value === 2) return "2박";
-      if (value === 1) return "1박";
-      if (value === 0.75) return "3/4박";
-      if (value === 0.5) return "1/2박";
-      if (value === 0.25) return "1/4박";
-      if (value === 0) return "0박";
-
-      const whole = Math.floor(value);
-      const fraction = Number((value - whole).toFixed(2));
-      const frac = fraction === 0.75 ? "3/4" : fraction === 0.5 ? "1/2" : fraction === 0.25 ? "1/4" : "";
-      if (whole && frac) return whole + " " + frac + "박";
-      return value + "박";
+    function showScreen(id){
+      document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.screen===id));
+      if(id==='quizScreen' && quizSet.length===0) startQuiz();
+      if(id==='printScreen') renderPrintGrid();
     }
+    document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>showScreen(tab.dataset.screen)));
 
-    function getSettings() {
-      const typeMode = document.querySelector('input[name="typeMode"]:checked').value;
-      const opMode = document.querySelector('input[name="opMode"]:checked').value;
-      const checked = Array.from(document.querySelectorAll(".note-check:checked")).map((el) => el.value);
-
-      if (checked.length === 0) {
-        document.querySelector(".note-check").checked = true;
-        checked.push("whole");
+    function initFilters(){
+      const cats = ['전체', ...Array.from(new Set(cards.map(c=>c.category)))];
+      const sel = document.getElementById('categoryFilter');
+      sel.innerHTML = cats.map(c=>`<option>${c}</option>`).join('');
+      sel.addEventListener('change', applyFilters);
+      document.getElementById('searchInput').addEventListener('input', applyFilters);
+    }
+    function applyFilters(){
+      const cat = document.getElementById('categoryFilter').value;
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      filtered = cards.filter(c => (cat==='전체' || c.category===cat) && (`${c.term} ${c.meaning} ${c.category} ${c.display}`.toLowerCase().includes(q)));
+      cardIndex = 0; flipped = false; renderCard(); renderList();
+    }
+    function renderCard(){
+      const body = document.getElementById('cardBody');
+      const pill = document.getElementById('categoryPill');
+      const count = document.getElementById('cardCount');
+      count.textContent = `${filtered.length}장`;
+      if(filtered.length===0){
+        pill.textContent = '검색 결과 없음';
+        body.innerHTML = `<div><p class="termText">카드가 없습니다</p><p class="meaningText">검색어를 바꿔 보세요.</p></div>`;
+        return;
       }
-
-      return {
-        title: document.getElementById("titleInput").value.trim() || "음표쉼표 덧셈뺄셈",
-        typeMode,
-        opMode,
-        allowedIds: checked,
-        count: Math.max(4, Math.min(30, Number(document.getElementById("countInput").value) || 16)),
-        maxAnswer: Number(document.getElementById("maxAnswerSelect").value),
-        allowZero: document.getElementById("allowZeroInput").checked,
-        showAnswer: document.getElementById("showAnswerInput").checked,
-        includeName: document.getElementById("includeNameInput").checked,
-        columns: Number(document.getElementById("columnsSelect").value)
-      };
-    }
-
-    function generateProblems(settings) {
-      const source = NOTE_TYPES.filter((note) => settings.allowedIds.includes(note.id));
-      const results = [];
-      let guard = 0;
-
-      while (results.length < settings.count && guard < settings.count * 300) {
-        guard += 1;
-
-        let left = pick(source);
-        let right = pick(source);
-        const op = settings.opMode === "mixed" ? pick(["add", "sub"]) : settings.opMode;
-
-        if (op === "sub" && left.value < right.value) {
-          const temp = left;
-          left = right;
-          right = temp;
-        }
-
-        const answer = op === "add" ? left.value + right.value : left.value - right.value;
-
-        if (answer > settings.maxAnswer) continue;
-        if (!settings.allowZero && answer === 0) continue;
-
-        const kind = () => settings.typeMode === "mixed" ? pick(["note", "rest"]) : settings.typeMode;
-
-        results.push({
-          id: Date.now() + "-" + results.length + "-" + Math.random(),
-          left,
-          right,
-          op,
-          answer,
-          leftKind: kind(),
-          rightKind: kind()
-        });
+      const card = filtered[cardIndex];
+      pill.textContent = card.category;
+      if(!flipped){
+        body.innerHTML = symbolHTML(card) + `<div class="meaningText">이 기호의 이름은 무엇일까요?</div>`;
+      }else{
+        body.innerHTML = `<div><h2 class="termText">${card.term}</h2><p class="meaningText">${card.meaning}</p></div>`;
       }
-
-      return results;
+      renderListActive();
     }
+    function renderList(){
+      const list = document.getElementById('cardList');
+      list.innerHTML = filtered.map((c,i)=>`
+        <div class="listItem ${i===cardIndex?'active':''}" onclick="selectCard(${i})">
+          <div class="listSym">${symbolHTML(c, true)}</div>
+          <div><strong>${c.term}</strong><small>${c.category} · ${c.meaning}</small></div>
+        </div>`).join('');
+    }
+    function renderListActive(){
+      document.querySelectorAll('.listItem').forEach((el,i)=>el.classList.toggle('active', i===cardIndex));
+    }
+    function selectCard(i){ cardIndex=i; flipped=false; renderCard(); }
+    function flipCard(){ flipped=!flipped; renderCard(); }
+    function prevCard(){ if(!filtered.length) return; cardIndex=(cardIndex-1+filtered.length)%filtered.length; flipped=false; renderCard(); }
+    function nextCard(){ if(!filtered.length) return; cardIndex=(cardIndex+1)%filtered.length; flipped=false; renderCard(); }
+    function shuffleLearning(){ filtered=shuffle(filtered); cardIndex=0; flipped=false; renderCard(); renderList(); }
+    function resetLearning(){ document.getElementById('categoryFilter').value='전체'; document.getElementById('searchInput').value=''; filtered=[...cards]; cardIndex=0; flipped=false; renderCard(); renderList(); }
 
-    function musicGlyph(kind, type, size) {
-      const w = size || 56;
-      const h = size || 56;
-
-      if (kind === "rest") {
-        if (type.id === "whole") {
-          return '<svg class="music" viewBox="0 0 80 80" width="' + w + '" height="' + h + '" aria-label="' + type.restLabel + '"><line x1="14" y1="26" x2="66" y2="26" stroke="#111827" stroke-width="3"/><rect x="29" y="28" width="22" height="12" rx="1" fill="#111827"/></svg>';
-        }
-        if (type.id === "half") {
-          return '<svg class="music" viewBox="0 0 80 80" width="' + w + '" height="' + h + '" aria-label="' + type.restLabel + '"><line x1="14" y1="42" x2="66" y2="42" stroke="#111827" stroke-width="3"/><rect x="29" y="30" width="22" height="12" rx="1" fill="#111827"/></svg>';
-        }
-        if (type.id === "quarter") {
-          return '<svg class="music" viewBox="0 0 80 80" width="' + w + '" height="' + h + '" aria-label="' + type.restLabel + '"><path d="M43 10 C30 22 48 28 35 42 C48 42 51 54 35 70" fill="none" stroke="#111827" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-        }
-        if (type.id === "eighth") {
-          return '<svg class="music" viewBox="0 0 80 80" width="' + w + '" height="' + h + '" aria-label="' + type.restLabel + '"><circle cx="31" cy="26" r="8" fill="#111827"/><path d="M40 22 L55 22 L34 68" fill="none" stroke="#111827" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-        }
-        return '<svg class="music" viewBox="0 0 80 80" width="' + w + '" height="' + h + '" aria-label="' + type.restLabel + '"><circle cx="27" cy="24" r="7" fill="#111827"/><circle cx="38" cy="38" r="7" fill="#111827"/><path d="M43 22 L58 22 L35 70" fill="none" stroke="#111827" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    function startQuiz(){
+      quizSet = shuffle(cards).slice(0,10);
+      quizIndex = 0; score = 0; locked=false;
+      renderQuiz();
+    }
+    function getChoices(answer){
+      const wrong = shuffle(cards.filter(c=>c.id!==answer.id)).slice(0,2).map(c=>c.term);
+      return shuffle([answer.term, ...wrong]);
+    }
+    function renderQuiz(){
+      const meta = document.getElementById('quizMeta');
+      const progress = document.getElementById('progressInner');
+      const content = document.getElementById('quizContent');
+      if(quizIndex >= quizSet.length){
+        meta.textContent = `완료`;
+        progress.style.width = `100%`;
+        content.innerHTML = `<div class="resultBox"><h3>완료!</h3><p class="meaningText">점수: <b>${score}</b> / ${quizSet.length}</p><button class="primary" onclick="startQuiz()">새로운 10문항 시작</button></div>`;
+        return;
       }
-
-      if (type.id === "whole") {
-        return '<svg class="music" viewBox="0 0 80 80" width="' + w + '" height="' + h + '" aria-label="' + type.label + '"><ellipse cx="40" cy="46" rx="20" ry="12" fill="none" stroke="#111827" stroke-width="6" transform="rotate(-18 40 46)"/></svg>';
+      const q = quizSet[quizIndex];
+      meta.textContent = `${quizIndex+1} / ${quizSet.length} · 점수 ${score}`;
+      progress.style.width = `${(quizIndex/quizSet.length)*100}%`;
+      const choices = getChoices(q);
+      content.innerHTML = `
+        <div class="quizBox">
+          <div class="quizSymbol">${symbolHTML(q)}</div>
+          <div>
+            <div class="choices">
+              ${choices.map((ch,i)=>`<button class="choice" onclick="answerQuiz('${escapeForAttr(ch)}')"><span class="choiceNumber">${i+1}</span><span>${ch}</span></button>`).join('')}
+            </div>
+            <div id="feedback" class="feedback"></div>
+          </div>
+        </div>`;
+    }
+    function escapeForAttr(s){ return s.replace(/'/g, "&#39;"); }
+    function answerQuiz(ch){
+      if(locked) return;
+      const current = quizSet[quizIndex];
+      const feedback = document.getElementById('feedback');
+      if(ch === current.term){
+        locked = true;
+        score++;
+        feedback.className='feedback good';
+        feedback.textContent='정답입니다! 다음 문제로 넘어갑니다.';
+        setTimeout(()=>{ quizIndex++; locked=false; renderQuiz(); }, 700);
+      }else{
+        feedback.className='feedback bad';
+        feedback.textContent='다시 한번 생각해보세요.';
       }
-
-      const hollow = type.id === "half";
-      const flagCount = type.id === "sixteenth" ? 2 : type.id === "eighth" ? 1 : 0;
-      let svg = '<svg class="music" viewBox="0 0 80 80" width="' + w + '" height="' + h + '" aria-label="' + type.label + '">';
-      svg += '<ellipse cx="30" cy="56" rx="14" ry="10" fill="' + (hollow ? "white" : "#111827") + '" stroke="#111827" stroke-width="5" transform="rotate(-20 30 56)"/>';
-      svg += '<line x1="43" y1="53" x2="43" y2="12" stroke="#111827" stroke-width="5" stroke-linecap="round"/>';
-      if (flagCount >= 1) svg += '<path d="M43 12 C62 18 62 31 45 34" fill="none" stroke="#111827" stroke-width="5" stroke-linecap="round"/>';
-      if (flagCount >= 2) svg += '<path d="M43 25 C61 31 60 43 45 46" fill="none" stroke="#111827" stroke-width="5" stroke-linecap="round"/>';
-      svg += '</svg>';
-      return svg;
     }
 
-    function renderProblem(problem, index, showAnswer, compact) {
-      const size = compact ? 48 : 56;
-      const op = problem.op === "add" ? "+" : "−";
-      const answer = showAnswer
-        ? '<div class="answer">' + valueLabel(problem.answer) + '</div>'
-        : '<div class="answer-blank"></div>';
-
-      const hint = showAnswer
-        ? '<div class="hint">' + problem.left.short + ' ' + op + ' ' + problem.right.short + '</div>'
-        : '';
-
-      return [
-        '<div class="problem ' + (compact ? "compact" : "") + '">',
-        '<div class="number">' + (index + 1) + '</div>',
-        '<div class="equation">',
-        musicGlyph(problem.leftKind, problem.left, size),
-        '<span class="op">' + op + '</span>',
-        musicGlyph(problem.rightKind, problem.right, size),
-        '<span class="op">=</span>',
-        answer,
-        '</div>',
-        hint,
-        '</div>'
-      ].join("");
+    function renderSpeed(){
+      const card = speedList[speedIndex];
+      document.getElementById('speedMeta').textContent = `${speedIndex+1} / ${speedList.length}`;
+      document.getElementById('speedSymbol').innerHTML = symbolHTML(card);
+      document.getElementById('speedCategory').textContent = `${card.category}`;
+      const panel = document.getElementById('answerPanel');
+      panel.innerHTML = `<strong>${card.term}</strong><span>${card.meaning}</span>`;
+      panel.classList.toggle('show', answerVisible);
     }
-
-    function render() {
-      const settings = getSettings();
-      const sheet = document.getElementById("sheet");
-      const status = document.getElementById("statusBox");
-
-      const selectedLabels = NOTE_TYPES
-        .filter((note) => settings.allowedIds.includes(note.id))
-        .map((note) => note.label.replace("음표", ""))
-        .join(", ");
-
-      status.innerHTML = '현재 설정: <b>' + TYPE_LABELS[settings.typeMode] + '</b> · <b>' + OP_LABELS[settings.opMode] + '</b> · ' + selectedLabels + ' · ' + settings.count + '문항';
-
-      const title = settings.showAnswer ? settings.title + " 정답" : settings.title;
-      const subtitle = settings.showAnswer
-        ? "정답 확인용 페이지"
-        : "음표와 쉼표의 길이를 더하거나 빼서 박자를 계산해 봅시다.";
-
-      let header = '<div class="sheet-header">';
-      header += '<div><div class="symbol-badge">음</div><h1 class="sheet-title">' + escapeHtml(title) + '</h1><p class="sheet-subtitle">' + subtitle + '</p></div>';
-
-      if (settings.includeName) {
-        header += '<div class="name-box">';
-        header += '<div class="name-row">이름: <span class="blank"></span></div>';
-        header += '<div class="name-row">날짜: <span class="blank"></span></div>';
-        header += '</div>';
+    function nextSpeed(){ speedIndex=(speedIndex+1)%speedList.length; answerVisible=false; renderSpeed(); }
+    function prevSpeed(){ speedIndex=(speedIndex-1+speedList.length)%speedList.length; answerVisible=false; renderSpeed(); }
+    function shuffleSpeed(){ speedList=shuffle(speedList); speedIndex=0; answerVisible=false; renderSpeed(); }
+    function toggleSpeedAnswer(){ answerVisible=!answerVisible; renderSpeed(); }
+    function goFullscreen(){
+      const el = document.getElementById('speedFull');
+      if(!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen();
+      else if(document.exitFullscreen) document.exitFullscreen();
+    }
+    window.addEventListener('keydown', e=>{
+      if(document.getElementById('speedScreenWrap').classList.contains('active')){
+        if(e.key==='ArrowRight') nextSpeed();
+        if(e.key==='ArrowLeft') prevSpeed();
+        if(e.key===' '){ e.preventDefault(); toggleSpeedAnswer(); }
       }
-
-      header += '</div>';
-
-      const compact = problems.length > 18;
-      const body = '<div class="problems cols-' + settings.columns + '">' +
-        problems.map((problem, index) => renderProblem(problem, index, settings.showAnswer, compact)).join("") +
-        '</div>';
-
-      const footer = '<div class="footer">음표·쉼표의 길이를 계산해 보세요. 4분음표 = 1박 기준</div>';
-
-      sheet.innerHTML = header + body + footer;
-    }
-
-    function regenerate() {
-      const settings = getSettings();
-      document.getElementById("countInput").value = settings.count;
-      problems = generateProblems(settings);
-      render();
-    }
-
-    function printWithAnswerMode(showAnswer) {
-      document.getElementById("showAnswerInput").checked = showAnswer;
-      render();
-      setTimeout(() => window.print(), 180);
-    }
-
-    document.getElementById("generateButton").addEventListener("click", regenerate);
-    document.getElementById("printProblemButton").addEventListener("click", () => printWithAnswerMode(false));
-    document.getElementById("printAnswerButton").addEventListener("click", () => printWithAnswerMode(true));
-    document.getElementById("toggleAnswerButton").addEventListener("click", () => {
-      const input = document.getElementById("showAnswerInput");
-      input.checked = !input.checked;
-      render();
+      if(document.getElementById('learnScreen').classList.contains('active')){
+        if(e.key==='ArrowRight') nextCard();
+        if(e.key==='ArrowLeft') prevCard();
+        if(e.key===' ') { e.preventDefault(); flipCard(); }
+      }
     });
 
-    document.querySelectorAll("input, select").forEach((el) => {
-      el.addEventListener("change", render);
-      el.addEventListener("input", render);
-    });
+    function renderPrintGrid(){
+      const grid = document.getElementById('printGrid');
+      grid.innerHTML = cards.map(c=>`
+        <div class="printCard">
+          ${symbolHTML(c, true)}
+          <div class="printLabel"><b>${c.term}</b><span>${c.meaning}</span></div>
+        </div>`).join('');
+    }
 
-    regenerate();
+    initFilters();
+    renderCard();
+    renderList();
+    renderQuiz();
+    renderSpeed();
+    renderPrintGrid();
   </script>
 </body>
 </html>
